@@ -1,6 +1,6 @@
 import type { MutationCtx } from "./_generated/server";
 import { internalMutation } from "./_generated/server";
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 
 // Convex supplies this global; this small frontend project has no Node type dependency.
 declare const process: { env: Record<string, string | undefined> };
@@ -39,7 +39,7 @@ export async function reserveLimits(
       const windowStart = Math.floor(now / limit.windowMs) * limit.windowMs;
       const used = row?.windowStart === windowStart ? row.used : 0;
       if (used >= limit.maximum) {
-        throw new Error("Demo request limit reached. Please try again later.");
+        throw new ConvexError("Demo request limit reached. Please try again later.");
       }
       return { row, key: limit.key, windowStart, used: used + 1 };
     }),
