@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { ConvexClient } from "convex/browser";
+import { ConvexError } from "convex/values";
 import { api } from "../convex/_generated/api";
 
 const convex = new ConvexClient(import.meta.env.VITE_CONVEX_URL);
@@ -252,7 +253,11 @@ function setMsg(text, kind = "") { msg.textContent = text; msg.className = "msg 
 
 async function ask(question) {
   busy = true; setMsg("Consulting Jev…");
-  pending = convex.action(api.jev.ask, { question }).catch((e) => ({ error: e instanceof Error ? e.message : String(e) }));
+  // Production hides any other error's message, so only ConvexErrors carry
+  // text meant for the page.
+  pending = convex.action(api.jev.ask, { question }).catch((e) => ({
+    error: e instanceof ConvexError ? String(e.data) : "Jev is unavailable. Please try again later.",
+  }));
   const data = await pending;
   if (data.error) {
     answerText = "Reply hazy, try again";

@@ -7,6 +7,7 @@ import {
   dailyLimit,
 } from "../convex/abuse";
 import * as server from "convex/server";
+import { ConvexError } from "convex/values";
 
 mock.module("convex/server", () => ({
   ...server,
@@ -116,4 +117,17 @@ test("gateway errors and oversized responses are sanitized before recording or r
     expect(writes[1].error).not.toContain("provider-detail");
     expect(writes[1].error.length).toBeLessThan(100);
   }
+});
+
+test("refusals reach the page as ConvexErrors, which production doesn't redact", async () => {
+  process.env.JEV_GLOBAL_DAILY_LIMIT = "0";
+  await expect(invoke(reserveQuestion, { db: new TestDb() })).rejects.toBeInstanceOf(ConvexError);
+  const runMutation = mock(async () => null);
+  for (const question of ["", "x".repeat(501)]) {
+    await expect(invoke(ask, { runMutation }, { question })).rejects.toBeInstanceOf(ConvexError);
+  }
+  globalThis.fetch = mock(async () => new Response("nope", { status: 500 })) as any;
+  await expect(
+    invoke(ask, { runMutation }, { question: "Will this work?" }),
+  ).rejects.toBeInstanceOf(ConvexError);
 });

@@ -1,5 +1,5 @@
 import { getServiceToken } from "convex/server";
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { action, internalMutation } from "./_generated/server";
 import { internal } from "./_generated/api";
 
@@ -41,8 +41,8 @@ export const ask = action({
   handler: async (ctx, { question }) => {
     const trimmed = question.trim();
     if (question.length > 500)
-      throw new Error("Questions must be 500 characters or fewer");
-    if (!trimmed) throw new Error("Ask a question first");
+      throw new ConvexError("Questions must be 500 characters or fewer");
+    if (!trimmed) throw new ConvexError("Ask a question first");
     await ctx.runMutation(internal.abuse.reserveQuestion, {});
     const started = Date.now();
     try {
@@ -131,7 +131,7 @@ export const ask = action({
         ms: Date.now() - started,
         error,
       });
-      throw new Error(error);
+      throw new ConvexError(error);
     }
   },
 });
