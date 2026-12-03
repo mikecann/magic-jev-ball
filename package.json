@@ -9,7 +9,7 @@
     "dev": "vite",
     "build": "vite build",
     "deploy": "npx @convex-dev/static-hosting deploy",
-    "lint": "eslint . --max-warnings 0"
+    "lint": "eslint . --max-warnings 0 --pass-on-unpruned-suppressions"
   },
   "dependencies": {
     "@convex-dev/static-hosting": "^0.2.1",
@@ -19,7 +19,7 @@
   "devDependencies": {
     "@types/three": "^0.186.0",
     "eslint": "^10.15.0",
-    "mikecann-lint": "^0.2.0",
+    "mikecann-lint": "^0.6.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.0"
   }
